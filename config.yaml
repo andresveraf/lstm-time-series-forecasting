@@ -1,0 +1,101 @@
+# LSTM Time Series Forecasting Configuration
+
+# Data Configuration
+data:
+  raw_file: data/raw/synthetic_time_series.csv
+  train_file: data/processed/train.csv
+  test_file: data/processed/test.csv
+  val_file: data/processed/validation.csv
+  train_months: 48  # 2018-01 to 2021-12
+  test_months: 6    # 2022-01 to 2022-06
+  val_months: 6     # 2022-07 to 2022-12
+
+# Feature Configuration
+features:
+  target: monthly_contributions_clp
+  predictors:
+    - new_customers
+    - market_index
+    - unemployment_rate
+    - gdp_growth
+  
+  # Feature Engineering
+  sequence_length: 12  # Lookback window (1 year)
+  forecast_horizon: 6  # Predict 6 months ahead
+  
+  # Lag features (months)
+  lags: [1, 3, 6, 12]
+  
+  # Rolling statistics windows (months)
+  rolling_windows: [3, 6]
+  
+  # Calendar features
+  include_month_sin: true
+  include_month_cos: true
+  include_quarter: true
+
+# Model Architecture
+model:
+  input_size: 5  # Will be calculated based on features
+  hidden_size: 128
+  num_layers: 2
+  dropout: 0.2
+  output_size: 6  # 6-month forecast
+  bidirectional: false
+  attention: false  # Optional attention mechanism
+
+# Training Configuration
+training:
+  batch_size: 16
+  num_epochs: 200
+  learning_rate: 0.001
+  weight_decay: 1e-5
+  
+  # Early Stopping
+  early_stopping:
+    patience: 15
+    min_delta: 1e-4
+  
+  # Learning Rate Scheduler
+  scheduler:
+    type: ReduceLROnPlateau
+    factor: 0.5
+    patience: 10
+    min_lr: 1e-6
+  
+  # Loss Function
+  loss: MSELoss  # Options: MSELoss, HuberLoss, L1Loss
+  
+  # Optimizer
+  optimizer: Adam  # Options: Adam, AdamW, SGD
+
+# Prediction Configuration
+prediction:
+  num_samples: 100  # Monte Carlo dropout samples for confidence intervals
+  confidence_level: 0.95  # 95% confidence interval
+  strategy: direct  # Options: direct, recursive
+
+# API Configuration
+api:
+  host: 0.0.0.0
+  port: 8000
+  reload: false
+
+# Dashboard Configuration
+dashboard:
+  title: "LSTM Time Series Forecasting - Monthly Contributions"
+  port: 8501
+
+# Model Saving
+model:
+  save_dir: models
+  best_model_name: best_lstm_model.pt
+  checkpoint_name: lstm_checkpoint.pt
+
+# Random Seed
+seed: 42
+
+# Logging
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
